@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎓 Smart Career Guidance AI Assistant</title>
+
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #00695C, #004D40);
+  color: #fff;
+  text-align: center;
+  padding: 50px 20px;
+}
+h1 { font-size: 2.2rem; margin-bottom: 15px; }
+.search-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.search-bar input {
+  width: 300px;
+  padding: 12px 20px;
+  border-radius: 30px;
+  border: none;
+  font-size: 1rem;
+  outline: none;
+}
+.search-bar button {
+  margin-left: 10px;
+  padding: 12px 18px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  background: #fff;
+  color: #004D40;
+  transition: 0.3s;
+}
+.search-bar button:hover { background: #B2DFDB; }
+.output {
+  background: rgba(255,255,255,0.15);
+  border-radius: 10px;
+  padding: 20px;
+  font-size: 1.1rem;
+  white-space: pre-line;
+  min-height: 180px;
+  text-align: left;
+  margin: 0 auto;
+  max-width: 600px;
+}
+.upgrade-btn {
+  margin-top: 15px;
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  background: #fff;
+  color: #004D40;
+  font-weight: bold;
+}
+.upgrade-btn:hover { background: #B2DFDB; }
+
+
+
+
+
+ * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    nav {
+      background-color:#00695C;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .menu {
+      display: flex;
+      gap: 20px;
+    }
+
+    .menu a {
+      text-decoration: none;
+      color: white;
+      transition: 0.3s;
+    }
+
+    .menu a:hover {
+      color: #ffcc00;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .bar {
+      height: 3px;
+      width: 25px;
+      background-color: white;
+      margin: 4px 0;
+    }
+
+    /* 📱 Responsive */
+    @media (max-width: 768px) {
+      .menu {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        background-color:#00695C; 
+        position: absolute;
+        top: 60px;
+        left: 0;
+      }
+
+      .menu.active {
+        display: flex;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+    }
+    
+
+
+
+</style>
+</head>
+<body>  
+<header>
+<nav>
+    <div class="brand">
+    <div class="logo" aria-hidden="true"><img src="logo.jpg" alt=""  style="width: 40px; height: 39px; border-radius: 10px;"></div> career guidance
+    </div>
+    <div class="hamburger" id="hamburger">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+    </div>
+      
+    <div class="menu" id="menu">
+      <a href="index.html">Home</a>
+      <a href="services.html">services</a>
+      <a href="career.html">career</a>
+      <a href="blog.html">blog</a>
+      <a href="contact.html">Contact</a>
+      <a href="assessment.html">Get Assessed</a>
+      <a href="ai2.html"> chatbot</a>
+    </div>
+  </nav>
+
+  
+  </header>
+
+
+
+
+<h1>🎤 Career Guidance Assistant</h1>
+<p>Type or speak your question below:</p>
+
+<div class="search-bar">
+  <input type="text" id="userInput" placeholder="Type your question...">
+  <button id="voiceBtn">🎤</button>
+  <button id="sendBtn">➡️</button>
+</div>
+
+<div class="output">I'm ready to listen or read your question...</div>
+
+<script>
+// Speech Recognition Setup
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const speechSynthesisAPI = window.speechSynthesis;
+const outputEl = document.querySelector('.output');
+let recognition = null;
+
+// Bilingual Responses
+const responses = {
+  "hi": "Hello! How are you today? / آپ آج کیسے ہیں؟",
+  "hello": "Hi there! How can I help you? / میں آپ کی کیسے مدد کر سکتا ہوں؟",
+  "hey": "Hey! Nice to hear from you. / خوشی ہوئی آپ سے بات کر کے۔",
+  "assalamualaikum": "Wa Alaikum Assalam! Ready to discuss careers? / امید ہے آپ کا دن اچھا گزر رہا ہے۔",
+  "walaikum salam": "Wa Alaikum Assalam! How can I help you? / میں آپ کی کیسے مدد کر سکتا ہوں؟",
+  "how are you": "I'm doing great! How are you? / میں ٹھیک ہوں! آپ کیسے ہیں؟",
+  "thank you": "You're welcome! Keep learning. / آپ کا شکریہ! خوشی ہوئی مدد کر کے۔",
+  "thanks": "Always happy to help! / ہمیشہ خوشی ہوتی ہے مدد کر کے!",
+  "bye": "Goodbye! Wishing you success in your career! / آپ کے کیریئر کے سفر کے لیے نیک تمنائیں!",
+  "medical": "Medical field includes doctors, nurses, and pharmacists. / Medical field میں ڈاکٹر، نرس، اور فارماسسٹ شامل ہیں۔",
+  "medical field": "Medical field focuses on human health, treatment, and prevention. / 🩺 Medical field انسانی صحت، بیماریوں کے علاج، اور روک تھام پر مرکوز ہے۔",
+  "engineering": "Engineering applies science to solve real problems. / Engineering سائنس کو عملی شکل دینا ہے۔",
+  "computer": "Computer Science focuses on coding, software, AI, and technology. / کمپیوٹر سائنس coding، software، AI، اور technology پر مرکوز ہے۔",
+  "art": "Art expresses creativity through painting, music, dance, and design. / آرٹ تخلیقی صلاحیت کے اظہار کا ذریعہ ہے۔",
+  "help": "Ask me about Medical, Engineering, Computer Science, or Art careers! / آپ مجھ سے Medical، Engineering، Computer Science، یا Art کے بارے میں پوچھ سکتے ہیں۔",
+   
+
+// Career Knowledge Base
+  "hi": "Hello! آپ آج کیسے ہیں؟",
+  "hello": "Hi there! میں آپ کی کیسے مدد کر سکتا ہوں؟",
+  "hey": "Hey! خوشی ہوئی آپ سے بات کر کے۔",
+  "assalamualaikum": "Wa Alaikum Assalam! امید ہے آپ کا دن اچھا گزر رہا ہے۔",
+  "walaikum salam": "Wa Alaikum Assalam! میں آپ کی کیسے مدد کر سکتا ہوں؟",
+  "how are you": "I’m doing great! شکریہ پوچھنے کے لیے۔ اور آپ؟",
+  "thank you": "آپ کا شکریہ! خوشی ہوئی مدد کر کے۔",
+  "thanks": "ہمیشہ خوشی ہوتی ہے مدد کر کے!",
+  "bye": "Goodbye! آپ کے کیریئر کے سفر کے لیے نیک تمنائیں!",
+  "good morning": "صبح بخیر! نیا دن، نئی سیکھنے کی شروعات!",
+  "good night": "شب بخیر! میٹھے خواب دیکھیں اور ہمیشہ متاثر رہیں!",
+  "who are you": "میں آپ کا AI Career Assistant ہوں — میں آپ کو بہترین کیریئر کے راستے دکھاتا ہوں۔",
+  "what can you do": "میں آپ کو مختلف کیریئرز کے بارے میں بتا سکتا ہوں، آپ کے لیے صحیح فیلڈ چننے میں مدد کر سکتا ہوں، یا آپ کے سوالات کے جواب دے سکتا ہوں۔",
+  "your name": "میرا نام CareerBot ہے — آپ کا ذاتی کیریئر گائیڈ!",
+  "ok": "ٹھیک ہے! چلیں آگے بڑھتے ہیں۔",
+  "nice to meet you": "آپ سے مل کر خوشی ہوئی! آئیں آپ کے مستقبل کا کیریئر پلان کریں۔",
+
+  // Medical Field
+  "medical": "Medical field میں ڈاکٹر، نرس، اور فارماسسٹ شامل ہیں۔ اس کے لیے بایولوجی، ہمدردی اور محنت کی ضرورت ہے۔",
+  "medical field": `🩺 Medical field انسانی صحت، بیماریوں کے علاج، اور روک تھام پر مرکوز ہے۔
+اس میں ڈاکٹر، نرس، فارماسسٹ، لیب ٹیکنیشن وغیرہ شامل ہیں — سب جان بچانے اور بھلائی بڑھانے کے لیے کام کرتے ہیں۔`,
+  "medical importance": `💎 میڈیکل فیلڈ کی اہمیت:
+🏥 ہر روز انسانی جانیں بچاتا ہے  
+🌍 صحت مند قوم = مضبوط ملک  
+💉 نئی ادویات اور ویکسین کی تحقیق  
+❤️ انسانیت کی خدمت کا موقع  
+👩‍⚕️ ایک معتبر اور مستحکم پیشہ`,
+  "medical branches": `📚 اہم میڈیکل شاخیں:
+1️⃣ MBBS — جنرل میڈیسن & سرجری  
+2️⃣ D-Pharm — ادویات کی تعلیم  
+3️⃣ BDS — دانت اور زبانی صحت  
+4️⃣ Nursing — مریضوں کی دیکھ بھال  
+5️⃣ DPT — جسمانی بحالی  
+6️⃣ Radiology — X-rays، MRI، CT scans  
+7️⃣ Ophthalmology — آنکھوں کی دیکھ بھال  
+8️⃣ Psychology/Psychiatry — ذہنی صحت`,
+  "medical scope": `🌏 میڈیکل فیلڈ کا دائرہ:
+✳️ پاکستان: ڈاکٹر، نرس، فارماسسٹ ہمیشہ مطلوب ہیں  
+✳️ بیرون ملک: اعلیٰ تنخواہیں، جدید تحقیق، اور specialization کے مواقع`,
+  "medical future": `💼 میڈیکل فیلڈ کا مستقبل:
+- AI in Healthcare 🤖
+- Telemedicine (آن لائن علاج)
+- Genetic Research 🧬
+- Robotic Surgery 🤖
+- Public Health Programs 🌍`,
+  "medical everything": `🩺 مکمل میڈیکل فیلڈ:
+💎 اہمیت: جانیں بچانا، خدمت  
+🌍 دائرہ: پاکستان اور دنیا میں مانگ  
+📚 شاخیں: MBBS, BDS, Nursing, Pharmacy, DPT, Radiology, Ophthalmology, Psychology  
+💼 مستقبل: AI, Telemedicine, Genetic Research  
+🌟 کیوں چنیں: خدمت، احترام، اور سیکھنے کا شوق`,
+
+  // Engineering Field
+  "engineering field": `⚙️ Engineering سائنس اور ٹیکنالوجی کے استعمال سے سسٹمز، مشینیں اور سٹرکچرز بنانے اور بہتر بنانے کا فیلڈ ہے۔  
+👉 Simply: Engineering = سائنس کو عملی شکل دینا`,
+  "engineering importance": `💎 انجینئرنگ کی اہمیت:
+🏗️ معاشرتی ڈھانچے بنانا — پل، سڑکیں، عمارتیں  
+🔋 جدت لانا — نئی ٹیکنالوجیز  
+🌍 معیار زندگی بہتر بنانا — عالمی مسائل حل کرنا  
+💡 سائنس کو عملی زندگی سے جوڑنا  
+💼 مستحکم اور عالمی کیریئر کے مواقع`,
+  "engineering branches": `🧭 اہم انجینئرنگ شاخیں:
+🏗️ Civil — عمارتیں، پل، سڑکیں  
+⚡ Electrical — پاور سسٹمز، الیکٹرانکس  
+🔧 Mechanical — مشینیں، گاڑیاں  
+💻 Software/Computer — Coding، AI  
+📡 Telecommunication — Internet، Satellites، Mobiles  
+🚗 Automotive — گاڑیاں اور ٹرانسپورٹ ٹیک  
+🌱 Environmental — ماحولیات اور توانائی  
+🧬 Biomedical — میڈیکل ڈیوائسز  
+🚀 Aerospace — ہوائی جہاز اور راکٹ  
+🔋 Energy — Renewable energy`,
+  "engineering scope": `🌏 انجینئرنگ کا دائرہ:
+✳️ پاکستان: Civil، Electrical، Mechanical، Computer fields کی مانگ  
+✳️ بیرون ملک: USA, Germany, Japan, UAE میں اعلیٰ تنخواہیں اور تحقیق کے مواقع`,
+  "engineering future": `💼 انجینئرنگ کا مستقبل:
+- AI & Robotics  
+- Cybersecurity  
+- Nanotechnology  
+- Renewable Energy  
+- Automation & Smart Cities  
+- Space Technology`,
+  "engineering everything": `⚙️ مکمل انجینئرنگ:
+💎 اہمیت: ٹیکنالوجی اور انفراسٹرکچر بنانا  
+🌍 دائرہ: پاکستان اور دنیا میں وسیع  
+📚 شاخیں: Civil, Mechanical, Electrical, Software, Biomedical, Aerospace  
+💼 مستقبل: Robotics, Renewable Energy, Smart Cities  
+🌟 کیوں چنیں: جدت، مسئلہ حل، اثر ڈالنا`,
+
+  // Computer Science
+  "computer field": `💻 کمپیوٹر سائنس (CS) کمپیوٹر، سافٹ ویئر، اور ٹیکنالوجی کا مطالعہ ہے۔  
+یہ مسئلے حل کرنے، پروگرامنگ، منطق اور جدت پر مرکوز ہے۔`,
+  "computer science importance": `💎 کمپیوٹر سائنس کی اہمیت:
+🌍 دنیا کو انٹرنیٹ اور ٹیکنالوجی کے ذریعے جوڑتا ہے  
+💼 اعلیٰ تنخواہیں اور عالمی ملازمتیں  
+🤖 جدت — AI, Robotics  
+🧠 منطق اور تخلیقی صلاحیت بڑھاتا ہے  
+🔒 سائبر سیکیورٹی کے ذریعے ڈیٹا محفوظ رکھتا ہے`,
+  "computer science branches": `🧭 اہم کمپیوٹر سائنس شاخیں:
+💻 Software Engineering — Apps اور Systems  
+🌐 Web Development — Websites اور Platforms  
+🤖 AI & Machine Learning — کمپیوٹر کو سیکھنے کی تربیت  
+🧩 Data Science — ڈیٹا کا تجزیہ اور انتظام  
+🔒 Cybersecurity — Hackers سے حفاظت  
+🧠 Programming — Python, Java وغیرہ  
+🛰 Networking — سسٹمز کو جوڑنا  
+🧮 Database Management — معلومات کا انتظام  
+🕹 Game Development — ویڈیو گیم ڈیزائن  
+☁️ Cloud Computing — آن لائن ڈیٹا اسٹوریج`,
+  "computer science scope": `🌏 کمپیوٹر سائنس کا دائرہ:
+✳️ پاکستان: تیزی سے بڑھتی IT industry؛ developers، AI experts، analysts کی مانگ  
+✳️ بیرون ملک: Google, Microsoft, Amazon وغیرہ میں اعلیٰ تنخواہیں  
+Freelancing اور remote work کے ذریعے عالمی مواقع`,
+  "computer science future": `💼 کمپیوٹر سائنس کا مستقبل:
+- AI & Robotics  
+- Blockchain & Cryptocurrency  
+- Cybersecurity & Ethical Hacking  
+- Virtual & Augmented Reality  
+- Quantum Computing  
+- Internet of Things  
+- Cloud Systems`,
+  "computer science everything": `💻 مکمل کمپیوٹر سائنس:
+💎 اہمیت: ٹیکنالوجی اور جدت  
+🌍 دائرہ: پاکستان اور دنیا میں وسیع  
+📚 شاخیں: Software, Web, AI, Data, Cybersecurity, Cloud, Game Dev  
+💼 مستقبل: AI, Blockchain, Quantum Computing  
+🌟 کیوں چنیں: تخلیقیت، عالمی مواقع، جدید ٹیکنالوجی کا شوق`,
+
+  // Art Field
+  "art field": `🎭 آرٹ تخلیقی صلاحیت، تخیل اور جذبات کے اظہار کا ذریعہ ہے — جیسے پینٹنگ، میوزک، ڈانس، ادبیات، فوٹوگرافی، ڈیزائن اور فلم۔  
+👉 Simply: Art = تخیل اور جذبات کی زبان`,
+  "art importance": `💎 آرٹ کی اہمیت:
+🎨 جذبات کے اظہار کا ذریعہ  
+🧠 تخلیقی سوچ اور جدت کو فروغ  
+🕊 ذہنی دباؤ کم اور ذہنی صحت بہتر  
+🌍 ثقافت اور شناخت کی نمائندگی  
+💼 میڈیا، ڈیزائن، تفریح میں ملازمتیں  
+💬 بغیر الفاظ کے رابطہ`,
+  "art branches": `🧭 آرٹ کی اہم شاخیں:
+🖌 Fine Arts — پینٹنگ، سکَلپچر، ڈرائنگ  
+🧵 Fashion Design — کپڑے، لوازمات، اسٹائل  
+💻 Graphic Design — ڈیجیٹل آرٹ، لوگوز، پوسٹرز  
+🎥 Film & Media Arts — اداکاری، ڈائریکشن، فلم میکنگ  
+🎤 Performing Arts — میوزک، ڈانس، تھیٹر  
+📷 Photography — تخلیقی تصاویر اور اسٹوری ٹیلنگ  
+✍️ Literary Arts — شاعری، لکھائی، ناول  
+🏛 Architecture — عمارتوں کا تخلیقی اور ڈیزائن  
+🎨 Digital Arts — کمپیوٹر سے تخلیق شدہ آرٹ  
+💄 Makeup & Beauty Art — فیشن اور انٹرٹینمنٹ`,
+  "art scope": `🌏 آرٹ کا دائرہ:
+✳️ پاکستان: گرافک ڈیزائنر، ڈیجیٹل آرٹسٹ، فوٹوگرافرز کی مانگ بڑھ رہی ہے  
+✳️ بیرون ملک: فرانس، اٹلی، USA، UK میں وسیع صنعت؛ نمائش یا آن لائن فروخت کے ذریعے عالمی شناخت`,
+  "art future": `💼 آرٹ کا مستقبل:
+- Digital Content Creation  
+- Animation & Game Design  
+- Interior & Fashion Design  
+- Social Media & YouTube  
+- Advertising & Branding  
+- NFTs & Online Sales  
+- Film & TV Production`,
+  "art everything": `🎭 مکمل آرٹ فیلڈ:
+💎 اہمیت: تخلیقی صلاحیت، ذہنی صحت، رابطہ  
+🌍 دائرہ: پاکستان اور دنیا میں بڑھتی مانگ  
+📚 شاخیں: Fine Arts, Fashion, Graphic, Performing, Digital, Photography, Literary  
+💼 مستقبل: Digital media، animation، social media، design  
+🌟 کیوں چنیں: تخلیقی ذہن، اسٹوری ٹیلنگ، اظہار، ثقافت کی قدر`
+,
+  // Basic greetings
+  "hi": "Hello! How are you today? / آپ آج کیسے ہیں؟",
+  "hello": "Hi there! How can I help you? / میں آپ کی کیسے مدد کر سکتا ہوں؟",
+  "hey": "Hey! Nice to hear from you. / خوشی ہوئی آپ سے بات کر کے۔",
+  "assalamualaikum": "Wa Alaikum Assalam! Ready to discuss careers? / امید ہے آپ کا دن اچھا گزر رہا ہے۔",
+  "walaikum salam": "Wa Alaikum Assalam! How can I help you? / میں آپ کی کیسے مدد کر سکتا ہوں؟",
+  "how are you": "I'm doing great! How are you? / میں ٹھیک ہوں! آپ کیسے ہیں؟",
+  "thank you": "You're welcome! Keep learning. / آپ کا شکریہ! خوشی ہوئی مدد کر کے۔",
+  "thanks": "Always happy to help! / ہمیشہ خوشی ہوتی ہے مدد کر کے!",
+  "bye": "Goodbye! Wishing you success in your career! / آپ کے کیریئر کے سفر کے لیے نیک تمنائیں!",
+  "good morning": "Good morning! Start learning today. / صبح بخیر! نیا دن، نئی سیکھنے کی شروعات!",
+  "good night": "Good night! Sweet dreams. / شب بخیر! میٹھے خواب دیکھیں اور ہمیشہ متاثر رہیں!",
+  "who are you": "I am your AI Career Assistant — here to guide you. / میں آپ کا AI Career Assistant ہوں — میں آپ کو بہترین کیریئر کے راستے دکھاتا ہوں۔",
+  "what can you do": "I can tell you about Medical, Engineering, Computer Science, or Art careers. / میں آپ کو مختلف کیریئرز کے بارے میں بتا سکتا ہوں، آپ کے لیے صحیح فیلڈ چننے میں مدد کر سکتا ہوں۔",
+  "your name": "My name is CareerBot — your personal career guide! / میرا نام CareerBot ہے — آپ کا ذاتی کیریئر گائیڈ!",
+
+  // Medical Field
+  "medical": "Medical field includes doctors, nurses, and pharmacists. / Medical field میں ڈاکٹر، نرس، اور فارماسسٹ شامل ہیں۔",
+  "medical field": `🩺 Medical field focuses on human health, treatment, and prevention. Doctors, nurses, pharmacists, and lab technicians work to save lives and help humanity. / 🩺 Medical field انسانی صحت، بیماریوں کے علاج، اور روک تھام پر مرکوز ہے۔`,
+  "medical importance": `💎 Medical importance: Saves lives daily, keeps nations healthy, discovers cures, and serves humanity. / 💎 میڈیکل فیلڈ کی اہمیت: ہر روز انسانی جانیں بچاتا ہے، صحت مند قوم = مضبوط ملک، نئی ادویات اور ویکسین کی تحقیق، انسانیت کی خدمت`,
+  "medical branches": `📚 Key medical branches: MBBS, BDS, Nursing, Pharmacy, DPT, Radiology, Ophthalmology, Psychology. / 📚 اہم میڈیکل شاخیں: MBBS, BDS, Nursing, Pharmacy, DPT, Radiology, Ophthalmology, Psychology.`,
+  "medical scope": `🌏 Scope: High demand in Pakistan; great opportunities abroad (USA, UK, Canada). / 🌏 میڈیکل فیلڈ کا دائرہ: پاکستان اور بیرون ملک اعلیٰ مواقع.`,
+  "medical future": `💼 Future: AI healthcare, Telemedicine, Genetic research, Robotic surgery. / 💼 میڈیکل فیلڈ کا مستقبل: AI, Telemedicine, Genetic Research, Robotic Surgery.`,
+
+  // Engineering Field
+  "engineering": "Engineering applies science to solve real problems. / Engineering سائنس کو عملی شکل دینا ہے۔",
+  "engineering field": `⚙️ Engineering focuses on designing and improving systems, machines, and structures. / ⚙️ Engineering سائنس اور ٹیکنالوجی کے استعمال سے سسٹمز، مشینیں اور سٹرکچرز بنانے اور بہتر بنانے کا فیلڈ ہے۔`,
+  "engineering importance": "Builds infrastructure, drives innovation, improves life. / انجینئرنگ: معاشرتی ڈھانچے بنانا، جدت لانا، معیار زندگی بہتر بنانا۔",
+  "engineering branches": "Civil, Mechanical, Electrical, Software, Biomedical, Aerospace, Environmental. / اہم انجینئرنگ شاخیں: Civil, Mechanical, Electrical, Software, Biomedical, Aerospace, Environmental.",
+  "engineering scope": "High demand in Pakistan; excellent opportunities abroad. / پاکستان اور دنیا میں وسیع مواقع۔",
+  "engineering future": "AI & Robotics, Cybersecurity, Renewable Energy, Smart Cities. / مستقبل: AI, Robotics, Cybersecurity, Renewable Energy, Smart Cities.",
+
+  // Computer Science
+  "computer": "Computer Science focuses on coding, software, AI, and technology. / کمپیوٹر سائنس coding، software، AI، اور technology پر مرکوز ہے۔",
+  "computer science": "Learn about CS importance, branches, or scope. / CS کی اہمیت، شاخیں، یا دائرہ جانیں۔",
+  "computer science importance": "Connects the world, provides high-paying jobs, drives AI innovation. / دنیا کو جوڑتا ہے، اعلیٰ تنخواہیں دیتا ہے، AI میں جدت لاتا ہے۔",
+  "computer science branches": "Software, Web, AI, Data Science, Cybersecurity, Game Dev. / اہم شاخیں: Software, Web, AI, Data Science, Cybersecurity, Game Dev.",
+  "computer science scope": "Growing IT industry in Pakistan; high demand abroad. / پاکستان میں بڑھتی IT industry؛ بیرون ملک مانگ زیادہ۔",
+  "computer science future": "AI, Blockchain, Cybersecurity, Virtual Reality, Quantum Computing, Cloud, IoT. / مستقبل: AI, Blockchain, Cybersecurity, VR, Quantum Computing, Cloud, IoT.",
+
+  // Art Field
+  "art": "Art expresses creativity through painting, music, dance, and design. / آرٹ تخلیقی صلاحیت کے اظہار کا ذریعہ ہے۔",
+  "art field": "Learn about art importance, branches, or scope. / آرٹ کی اہمیت، شاخیں یا دائرہ جانیں۔",
+  "art importance": "Expresses emotions, builds creativity, improves mental health. / جذبات کے اظہار، تخلیقی سوچ، ذہنی صحت بہتر بنانا۔",
+  "art branches": "Fine Arts, Fashion, Graphic Design, Film & Media, Photography, Digital Arts. / اہم شاخیں: Fine Arts, Fashion, Graphic Design, Film & Media, Photography, Digital Arts.",
+  "art scope": "Growing demand in Pakistan; global opportunities. / پاکستان میں بڑھتی مانگ؛ دنیا بھر میں مواقع۔",
+  "art future": "Digital Content, Animation, Game Design, Social Media Art, Film. / مستقبل: Digital Content, Animation, Game Design, Social Media, Film.",
+ 
+
+// Medical Field;
+  "medical": "Medical field میں ڈاکٹر، نرس، اور فارماسسٹ شامل ہیں۔ اس کے لیے بایولوجی، ہمدردی اور محنت کی ضرورت ہے۔",
+  "medical field": `🩺 Medical field انسانی صحت، بیماریوں کے علاج، اور روک تھام پر مرکوز ہے۔
+اس میں ڈاکٹر، نرس، فارماسسٹ، لیب ٹیکنیشن وغیرہ شامل ہیں — سب جان بچانے اور بھلائی بڑھانے کے لیے کام کرتے ہیں۔`,
+  "medical importance": `💎 میڈیکل فیلڈ کی اہمیت:
+🏥 ہر روز انسانی جانیں بچاتا ہے  
+🌍 صحت مند قوم = مضبوط ملک  
+💉 نئی ادویات اور ویکسین کی تحقیق  
+❤️ انسانیت کی خدمت کا موقع  
+👩‍⚕️ ایک معتبر اور مستحکم پیشہ`,
+  "medical branches": `📚 اہم میڈیکل شاخیں:
+1️⃣ MBBS — جنرل میڈیسن & سرجری  
+2️⃣ D-Pharm — ادویات کی تعلیم  
+3️⃣ BDS — دانت اور زبانی صحت  
+4️⃣ Nursing — مریضوں کی دیکھ بھال  
+5️⃣ DPT — جسمانی بحالی  
+6️⃣ Radiology — X-rays، MRI، CT scans  
+7️⃣ Ophthalmology — آنکھوں کی دیکھ بھال  
+8️⃣ Psychology/Psychiatry — ذہنی صحت`,
+  "medical scope": `🌏 میڈیکل فیلڈ کا دائرہ:
+✳️ پاکستان: ڈاکٹر، نرس، فارماسسٹ ہمیشہ مطلوب ہیں  
+✳️ بیرون ملک: اعلیٰ تنخواہیں، جدید تحقیق، اور specialization کے مواقع`,
+  "medical future": `💼 میڈیکل فیلڈ کا مستقبل:
+- AI in Healthcare 🤖
+- Telemedicine (آن لائن علاج)
+- Genetic Research 🧬
+- Robotic Surgery 🤖
+- Public Health Programs 🌍`,
+  "medical everything": `🩺 مکمل میڈیکل فیلڈ:
+💎 اہمیت: جانیں بچانا، خدمت  
+🌍 دائرہ: پاکستان اور دنیا میں مانگ  
+📚 شاخیں: MBBS, BDS, Nursing, Pharmacy, DPT, Radiology, Ophthalmology, Psychology  
+💼 مستقبل: AI, Telemedicine, Genetic Research  
+🌟 کیوں چنیں: خدمت، احترام، اور سیکھنے کا شوق`,
+
+
+
+
+
+  // Engineering Field
+  "engineering field": `⚙️ Engineering سائنس اور ٹیکنالوجی کے استعمال سے سسٹمز، مشینیں اور سٹرکچرز بنانے اور بہتر بنانے کا فیلڈ ہے۔  
+👉 Simply: Engineering = سائنس کو عملی شکل دینا`,
+  "engineering importance": `💎 انجینئرنگ کی اہمیت:
+🏗️ معاشرتی ڈھانچے بنانا — پل، سڑکیں، عمارتیں  
+🔋 جدت لانا — نئی ٹیکنالوجیز  
+🌍 معیار زندگی بہتر بنانا — عالمی مسائل حل کرنا  
+💡 سائنس کو عملی زندگی سے جوڑنا  
+💼 مستحکم اور عالمی کیریئر کے مواقع`,
+  "engineering branches": `🧭 اہم انجینئرنگ شاخیں:
+🏗️ Civil — عمارتیں، پل، سڑکیں  
+⚡ Electrical — پاور سسٹمز، الیکٹرانکس  
+🔧 Mechanical — مشینیں، گاڑیاں  
+💻 Software/Computer — Coding، AI  
+📡 Telecommunication — Internet، Satellites، Mobiles  
+🚗 Automotive — گاڑیاں اور ٹرانسپورٹ ٹیک  
+🌱 Environmental — ماحولیات اور توانائی  
+🧬 Biomedical — میڈیکل ڈیوائسز  
+🚀 Aerospace — ہوائی جہاز اور راکٹ  
+🔋 Energy — Renewable energy`,
+  "engineering scope": `🌏 انجینئرنگ کا دائرہ:
+✳️ پاکستان: Civil، Electrical، Mechanical، Computer fields کی مانگ  
+✳️ بیرون ملک: USA, Germany, Japan, UAE میں اعلیٰ تنخواہیں اور تحقیق کے مواقع`,
+  "engineering future": `💼 انجینئرنگ کا مستقبل:
+- AI & Robotics  
+- Cybersecurity  
+- Nanotechnology  
+- Renewable Energy  
+- Automation & Smart Cities  
+- Space Technology`,
+  "engineering everything": `⚙️ مکمل انجینئرنگ:
+💎 اہمیت: ٹیکنالوجی اور انفراسٹرکچر بنانا  
+🌍 دائرہ: پاکستان اور دنیا میں وسیع  
+📚 شاخیں: Civil, Mechanical, Electrical, Software, Biomedical, Aerospace  
+💼 مستقبل: Robotics, Renewable Energy, Smart Cities  
+🌟 کیوں چنیں: جدت، مسئلہ حل، اثر ڈالنا`,
+
+
+
+
+};
+
+// Voice Recognition Logic
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = (event) => {
+    const userInput = event.results[0][0].transcript.toLowerCase();
+    processInput(userInput);
+  };
+
+  recognition.onerror = (err) => {
+    outputEl.textContent = "❌ Error capturing voice. Please try again.";
+  };
+} else {
+  alert("❌ Your browser doesn't support Speech Recognition.");
+}
+
+// Function to handle both typing & voice input
+function processInput(userInput) {
+  outputEl.textContent = "🧠 Thinking...";
+  let reply = "I'm not sure about that. Ask me about Medical, Engineering, Computer Science, or Art careers!";
+  for (let key in responses) {
+    if (userInput.includes(key)) {
+      reply = responses[key];
+      break;
+    }
+  }
+  outputEl.textContent = `🗣️ You: ${userInput}\n\n🤖 AI: ${reply}`;
+  speak(reply);
+}
+
+// Speech synthesis
+function speak(text) {
+  if (!speechSynthesisAPI) return;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 1;
+  utterance.pitch = 1;
+  utterance.lang = 'en-US';
+  speechSynthesisAPI.speak(utterance);
+}
+
+// Button Events
+document.getElementById('voiceBtn').addEventListener('click', () => {
+  if (!recognition) return;
+  outputEl.textContent = "🎧 Listening...";
+  recognition.start();
+});
+
+document.getElementById('sendBtn').addEventListener('click', () => {
+  const input = document.getElementById('userInput').value.trim();
+  if (input) {
+    processInput(input.toLowerCase());
+    document.getElementById('userInput').value = '';
+  }
+});
+
+document.getElementById('userInput').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') document.getElementById('sendBtn').click();
+});
+
+// =====================
+// Free Trial → Paid Version
+// =====================
+let freeTime = 5 * 60 * 1000; // 5 minutes
+let freeTimeout = setTimeout(() => {
+  // Disable input & buttons
+  document.getElementById('userInput').disabled = true;
+  document.getElementById('voiceBtn').disabled = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  // Show paid option message
+  outputEl.textContent = "⏰ Free trial expired! Please upgrade to the Paid Version to continue using AI Assistant.";
+
+  // Create upgrade button dynamically
+  let upgradeBtn = document.createElement('button');
+  upgradeBtn.textContent = "💳 Upgrade to Paid Version";
+  upgradeBtn.className = "upgrade-btn";
+  upgradeBtn.onclick = () => {
+    alert("🎉 Paid version unlocked! Enjoy full access.");
+    // Enable input & buttons again
+    document.getElementById('userInput').disabled = false;
+    document.getElementById('voiceBtn').disabled = false;
+    document.getElementById('sendBtn').disabled = false;
+    outputEl.textContent = "You can continue using the AI Assistant. / آپ دوبارہ Assistant استعمال کر سکتے ہیں۔";
+    upgradeBtn.remove(); // Remove the button after upgrade
+  };
+  document.body.appendChild(upgradeBtn);
+
+}, freeTime);
+
+
+
+
+
+     const hamburger = document.getElementById('hamburger');
+    const menu = document.getElementById('menu');
+
+    hamburger.addEventListener('click', () => {
+      menu.classList.toggle('active');
+    });
+
+
+
+</script>
+
+</body>
+</html>
